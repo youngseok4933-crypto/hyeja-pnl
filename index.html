@@ -28,7 +28,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .btn:hover{border-color:var(--main)}
 :focus-visible{outline:2px solid var(--main);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.kpi .v small{font-size:.68em;font-weight:700;color:var(--main);white-space:nowrap}.kpi .v.neg small{color:inherit}.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
 .kpi .l{font-size:13px;color:var(--sub);font-weight:600}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.3;margin:4px 0 2px}
 .kpi .s{font-size:13px;color:var(--sub)}
@@ -85,11 +85,11 @@ tr:last-child td{border-bottom:0}
 .mx td,.mx th{text-align:center!important}.mx th:first-child,.mx td:first-child{text-align:left!important;font-weight:600}
 .mx td.on{outline:2px solid var(--main);outline-offset:-3px;border-radius:9px;font-weight:700}
 .note{font-size:13px;color:var(--sub);padding-left:18px;margin:8px 0 0}.note li{margin:5px 0}.note b{color:var(--ink)}
-@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.kpis{grid-template-columns:1fr 1fr}.sets{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.grp{grid-column:1/-1}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.kpis{grid-template-columns:1fr 1fr}.kpis>:last-child{grid-column:1/-1}.sets{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.grp{grid-column:1/-1}}
 @media(max-width:700px){.wrap{padding:18px 12px 40px}h1{font-size:21px}.card{padding:16px}.kpi .v{font-size:22px}.two,.tri,.sets{grid-template-columns:minmax(0,1fr)}.two{gap:20px}.adds{grid-template-columns:1fr 1fr}
 .menu thead{display:none}.menu tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 8px;padding:14px 0;border-bottom:1px solid var(--line)}.menu td,.menu td:not(:first-child){border:0;padding:0;text-align:left}.menu td.nm{grid-column:1/-1}.menu td:not(.nm)::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub)}
 .chart{gap:2px}.chart span{font-size:10px}.mx td,.mx th{padding:9px 1px;font-size:12px}.pl td{white-space:normal}.pl td:nth-child(n+2){white-space:nowrap}}
-@media print{body{background:#fff}.wrap{max-width:none;padding:0}.acts,.side,.tabs{display:none}.main{display:block}.col{display:block}.card{break-inside:avoid;margin-bottom:10px}.num{border:0;background:none;padding:0}.kpis{grid-template-columns:repeat(4,1fr)}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}.acts,.side,.tabs{display:none}.main{display:block}.col{display:block}.card{break-inside:avoid;margin-bottom:10px}.num{border:0;background:none;padding:0}.kpis{grid-template-columns:repeat(5,1fr)}.kpis>:last-child{grid-column:auto}.kpi{padding:14px 12px!important}.kpi .v{font-size:21px!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -183,7 +183,7 @@ function render(){
  S.menu.forEach((m,i)=>{const c=full(m),x=order(m.p+rp,c,S.disc);$('w'+i).textContent=pc(m.w/W);$('t'+i).innerHTML='<b>'+won(c)+'</b>';
   $('a'+i).innerHTML=`<span class="pill ${c/(m.p+rp)>.4?'bad':''}">${pc(c/(m.p+rp))}</span>`;$('b'+i).textContent=pc(c/x.pay);$('c'+i).textContent=won(x.settle);$('d'+i).innerHTML=`<b class="${neg(x.left)}">${won(x.left)}</b>`});
  const C=avgC()+rc,P=avg('p')+rp,M=month(S.orders),be=breakeven(),one=order(P,C,S.disc),two=order(P*2,C*2,S.disc),cr=M.food/M.G,cr0=month(S.orders,{rv:'none'}),shop=S.type==='shop';
- $('kpis').innerHTML=[['종합 원가율',pc(cr),`리뷰이벤트 빼면 ${pc(cr0.food/cr0.G)} · 할인 후 ${pc(M.food/M.net)}`,0],['주문 한 건에 남는 돈',won(M.x.left),`객단가 ${won(M.x.P)} · 평균 ${S.bowls.toFixed(2)}그릇`,M.x.left],shop?['주문 한 건의 최종 이익',won(M.profit/M.N),'광고비·부가세까지 뺀 금액, 고정비 0원',M.profit]:['손익분기 주문 수',be===null?'도달 불가':`하루 ${be}건`,be===null?'주문이 늘어도 적자인 조건':be>150?'사실상 어려움':`한 달 고정비 ${man(M.rent+M.labor)} 기준`,be===null||be>150?-1:0],['월 영업이익',man(M.profit),`하루 ${S.orders}건, ${S.days}일 영업${shop?', 샵인샵':''}`,M.profit]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v ${neg(k[3])}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+ $('kpis').innerHTML=[['종합 원가율',pc(cr),`리뷰이벤트 빼면 ${pc(cr0.food/cr0.G)} · 할인 후 ${pc(M.food/M.net)}`,0],['마진율',`${pc(M.G?M.profit/M.G:0)} <small>${won(M.profit/M.N)}</small>`,shop?'주문 한 건 기준. 광고비, 부가세까지 뺀 값':S.hours?'주문 한 건 기준. 광고비, 월세, 인건비, 부가세까지 뺀 값':'주문 한 건 기준. 광고비, 월세, 부가세까지 뺀 값 (점주 인건비 미포함)',M.profit],['주문 한 건에 남는 돈',won(M.x.left),`객단가 ${won(M.x.P)} · ${shop?'광고비':'광고비, 월세'} 빼기 전`,M.x.left],shop?['손익분기 주문 수','없음','샵인샵이라 고정비 0원',0]:['손익분기 주문 수',be===null?'도달 불가':`하루 ${be}건`,be===null?'주문이 늘어도 적자인 조건':be>150?'사실상 어려움':`한 달 고정비 ${man(M.rent+M.labor)} 기준`,be===null||be>150?-1:0],['월 영업이익',man(M.profit),`하루 ${S.orders}건, ${S.days}일 영업${shop?', 샵인샵':''}`,M.profit]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v ${neg(k[3])}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
  const best=S.menu.map(m=>({n:m.n,l:order(m.p+rp,full(m),S.disc).left})).sort((a,b)=>b.l-a.l),dl=k=>man(Math.abs(k)),mv=o=>month(S.orders,o).profit;
  $('sum').innerHTML=[
   `종합 원가율은 <b>${pc(cr)}</b>입니다. 메뉴별 실제 판매 비중으로 계산했고 사이드와 리뷰이벤트도 들어 있습니다.`,
