@@ -105,7 +105,7 @@ tr:last-child td{border-bottom:0}
   <div class="col">
     <section class="card"><h2>메뉴별 원가율</h2><p class="hint" id="menuHint"></p><table class="menu"><thead><tr><th>메뉴</th><th>판매 비중</th><th>국밥 원가</th><th>총 원가</th><th>판매가</th><th>원가율</th><th>할인 후 원가율</th><th>정산액</th><th>남는 돈</th></tr></thead><tbody id="menu"></tbody></table></section>
     <section class="card"><h2>한 그릇에 함께 나가는 구성</h2><p class="hint" id="addHint"></p><div class="adds" id="adds"></div></section>
-    <section class="card"><h2>주문 한 건의 돈 흐름</h2><p class="hint">한 그릇 주문 기준입니다. 광고비, 월세, 인건비, 부가세 납부액은 빼기 전입니다.</p><div class="tabs" id="tabs"></div><div class="two" id="flow"></div></section>
+    <section class="card"><h2>주문 한 건의 돈 흐름</h2><p class="hint">한 그릇 주문 기준입니다. 클릭광고비, 월세, 인건비, 부가세 납부액은 빼기 전입니다.</p><div class="tabs" id="tabs"></div><div class="two" id="flow"></div></section>
     <section class="card"><h2>리뷰이벤트 방식 비교</h2><p class="hint" id="ribHint"></p><div class="tri" id="rib"></div></section>
     <section class="card"><h2>월 손익계산표</h2><p class="hint" id="plHint"></p><table class="pl"><thead><tr><th>항목</th><th>금액</th><th>매출 대비</th></tr></thead><tbody id="pl"></tbody></table></section>
     <section class="card"><h2 id="beT"></h2><p class="hint" id="beH"></p><div id="be"></div></section>
@@ -149,7 +149,7 @@ function breakeven(){if(month(1000).profit<0)return null;let a=0,b=1000;while(b-
 const FIELDS=[
  ['seg','plat','배달앱',[['mix','실제 비율'],['cp','쿠팡이츠'],['bm','배민배달']]],
  ['r','disc','즉시할인 (가게 부담)',0,5000,500,won],
- ['r','xd','추가 쿠폰 (주문당 평균)',0,2000,10,won],
+ ['r','xd','즉시할인 외 쿠폰 할인 (주문당 평균)',0,2000,10,won],
  ['r','dlv','배달비 (주문당, 부가세 별도)',1900,3400,100,won],
  ['r','bowls','주문당 그릇 수',1,3,.05,v=>v.toFixed(2)+'그릇'],
  ['r','xp','사이드·추가 옵션 매출 (주문당)',0,6000,10,won],
@@ -163,7 +163,7 @@ const FIELDS=[
  ['r','days','한 달 영업일',20,31,1,v=>v+'일'],
  ['r','rent','월세',0,3000000,50000,won,'solo'],
  ['r','hours','직원 근무시간 (하루 합계)',0,45,1,v=>v?v+'시간':'점주 혼자','solo'],
- ['r','ad','광고비 (매출 대비)',0,15,1,v=>v+'%']];
+ ['r','ad','클릭광고비 (매출 대비)',0,15,1,v=>v+'% · 월 '+man(month(S.orders).G*v/100)]];
 function buildSets(){
  $('sets').innerHTML=FIELDS.map(f=>f[0]==='h'?`<div class="grp">${f[1]}</div>`:f[0]==='seg'?`<div class="f"><div class="t"><span>${f[2]}</span></div><div class="seg">${f[3].map(([v,t])=>`<button data-k="${f[1]}" data-v="${v}">${t}</button>`).join('')}</div></div>`
  :`<div class="f" data-f="${f[1]}"><div class="t"><label for="i_${f[1]}">${f[2]}</label><b id="o_${f[1]}"></b></div><input type="range" id="i_${f[1]}" data-k="${f[1]}" min="${f[3]}" max="${f[4]}" step="${f[5]}"></div>`).join('');
@@ -185,7 +185,7 @@ function render(){
  S.menu.forEach((m,i)=>{const c=full(m),x=order(m.p+rp,c,S.disc);$('w'+i).textContent=pc(m.w/W);$('t'+i).innerHTML='<b>'+won(c)+'</b>';
   $('a'+i).innerHTML=`<span class="pill ${c/(m.p+rp)>.4?'bad':''}">${pc(c/(m.p+rp))}</span>`;$('b'+i).textContent=pc(c/x.pay);$('c'+i).textContent=won(x.settle);$('d'+i).innerHTML=`<b class="${neg(x.left)}">${won(x.left)}</b>`});
  const C=avgC()+rc,P=avg('p')+rp,M=month(S.orders),be=breakeven(),one=order(P,C,S.disc),two=order(P*2,C*2,S.disc),cr=M.food/M.G,cr0=month(S.orders,{rv:'none'}),shop=S.type==='shop';
- $('kpis').innerHTML=[['월매출 (할인 전)',man(M.G),`하루 ${Math.round(S.orders)}건, ${S.days}일 영업`,0],['마진율 · 한 달에 남는 돈',`${pc(M.G?M.profit/M.G:0)} <small>${man(M.profit)}</small>`,shop?'배달앱 비용, 원가, 광고비, 부가세를 뺀 값':S.hours?'배달앱 비용, 원가, 광고비, 월세, 인건비까지 뺀 값':'배달앱 비용, 원가, 광고비, 월세까지 뺀 값 (점주 인건비 미포함)',M.profit],['종합 원가율',pc(cr),`리뷰이벤트 빼면 ${pc(cr0.food/cr0.G)} · 할인 후 ${pc(M.food/M.net)}`,0],['주문 한 건에 남는 돈',won(M.x.left),`객단가 ${won(M.x.P)} · ${shop?'광고비':'광고비, 월세'} 빼기 전`,M.x.left],shop?['손익분기 주문 수','없음','샵인샵이라 고정비 0원',0]:['손익분기 주문 수',be===null?'도달 불가':`하루 ${be}건`,be===null?'주문이 늘어도 적자인 조건':be>150?'사실상 어려움':`한 달 고정비 ${man(M.rent+M.labor)} 기준`,be===null||be>150?-1:0]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v ${neg(k[3])}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+ $('kpis').innerHTML=[['월매출 (할인 전)',man(M.G),`하루 ${Math.round(S.orders)}건, ${S.days}일 영업`,0],['마진율 · 한 달에 남는 돈',`${pc(M.G?M.profit/M.G:0)} <small>${man(M.profit)}</small>`,shop?'배달앱 비용, 원가, 클릭광고비, 부가세를 뺀 값':S.hours?'배달앱 비용, 원가, 클릭광고비, 월세, 인건비까지 뺀 값':'배달앱 비용, 원가, 클릭광고비, 월세까지 뺀 값 (점주 인건비 미포함)',M.profit],['종합 원가율',pc(cr),`리뷰이벤트 빼면 ${pc(cr0.food/cr0.G)} · 할인 후 ${pc(M.food/M.net)}`,0],['주문 한 건에 남는 돈',won(M.x.left),`객단가 ${won(M.x.P)} · ${shop?'클릭광고비':'클릭광고비, 월세'} 빼기 전`,M.x.left],shop?['손익분기 주문 수','없음','샵인샵이라 고정비 0원',0]:['손익분기 주문 수',be===null?'도달 불가':`하루 ${be}건`,be===null?'주문이 늘어도 적자인 조건':be>150?'사실상 어려움':`한 달 고정비 ${man(M.rent+M.labor)} 기준`,be===null||be>150?-1:0]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v ${neg(k[3])}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
  const best=S.menu.map(m=>({n:m.n,l:order(m.p+rp,full(m),S.disc).left})).sort((a,b)=>b.l-a.l),dl=k=>man(Math.abs(k)),mv=o=>month(S.orders,o).profit;
  $('sum').innerHTML=[
   `종합 원가율은 <b>${pc(cr)}</b>입니다. 메뉴별 실제 판매 비중으로 계산했고 사이드와 리뷰이벤트도 들어 있습니다.`,
@@ -206,14 +206,14 @@ function render(){
  // 월 손익
  $('plHint').textContent=`하루 약 ${Math.round(S.orders)}건 × ${S.days}일 = 월 약 ${Math.round(M.N).toLocaleString('ko-KR')}건, 주문당 ${S.bowls.toFixed(2)}그릇, ${S.type==='solo'?'단독 매장':'샵인샵'} 기준 예상치입니다.`;
  const app=M.disc+M.fee+M.dlv+M.ads,L=(k,t,v,s='',sg='-')=>`<tr class="${k}"><td>${t}${s?`<small>${s}</small>`:''}</td><td>${v?sg:''}${won(v)}</td><td>${M.G?pc(v/M.G):'-'}</td></tr>`;
- $('pl').innerHTML=L('g','매출 (할인 전 메뉴 가격)',M.G,'','')+L('sub','손님이 낸 금액',M.net,'','')+L('g','배달앱 비용',app)+L('sub','수수료 (중개, 결제, 부가세)',M.fee)+L('sub','배달비',M.dlv)+L('sub','즉시할인·쿠폰',M.disc)+L('sub','광고비',M.ads)+L('g','식자재·포장',M.food,'리뷰이벤트, 사이드 포함')+L('g','인건비',M.labor,S.type==='solo'?(S.hours?`하루 ${S.hours}시간 × ${won(S.wage)}, 주휴수당·4대보험 제외`:'점주 혼자 운영, 점주 인건비 미포함'):'홀 매장이 부담')+L('g','월세',M.rent,S.type==='solo'?'':'홀 매장이 부담')+L('g','부대비용',M.util,S.type==='solo'?'전기, 수도, 가스, 소모품. 매출의 3%':'홀 매장이 부담')+L('g','부가세 (추정)',M.tax)+`<tr class="end"><td>영업이익</td><td class="${neg(M.profit)}">${won(M.profit)}</td><td class="${neg(M.profit)}">${M.G?pc(M.profit/M.G):'-'}</td></tr>`;
+ $('pl').innerHTML=L('g','매출 (할인 전 메뉴 가격)',M.G,'','')+L('sub','손님이 낸 금액',M.net,'','')+L('g','배달앱 비용',app)+L('sub','수수료 (중개, 결제, 부가세)',M.fee)+L('sub','배달비',M.dlv)+L('sub','즉시할인·쿠폰',M.disc)+L('sub','클릭광고비',M.ads)+L('g','식자재·포장',M.food,'리뷰이벤트, 사이드 포함')+L('g','인건비',M.labor,S.type==='solo'?(S.hours?`하루 ${S.hours}시간 × ${won(S.wage)}, 주휴수당·4대보험 제외`:'점주 혼자 운영, 점주 인건비 미포함'):'홀 매장이 부담')+L('g','월세',M.rent,S.type==='solo'?'':'홀 매장이 부담')+L('g','부대비용',M.util,S.type==='solo'?'전기, 수도, 가스, 소모품. 매출의 3%':'홀 매장이 부담')+L('g','부가세 (추정)',M.tax)+`<tr class="end"><td>영업이익</td><td class="${neg(M.profit)}">${won(M.profit)}</td><td class="${neg(M.profit)}">${M.G?pc(M.profit/M.G):'-'}</td></tr>`;
  // 계산 근거
  {const u=v=>v/M.N,net=u(M.profit+M.rent+M.labor),fix=M.rent+M.labor,shop=S.type==='shop',rw=(t,v,c='')=>`<div class="row ${c}"><span>${t}</span><span class="${neg(v)}">${won(v)}</span></div>`;
  $('beT').textContent=shop?'주문 한 건의 최종 이익 계산':'손익분기 계산 근거';
  $('beH').textContent=shop?'샵인샵이라 월세, 인건비, 부대비용은 홀 매장이 부담합니다. 고정비가 0원이라 손익분기 주문 수는 따로 없습니다.':'한 달 고정비를 주문 한 건의 최종 이익으로 나눈 값입니다.';
- $('be').innerHTML=rw('정산액에서 원가를 뺀 돈',u(M.x.left*M.N))+rw(`광고비 (매출의 ${S.ad}%)`,-u(M.ads))+(shop?'':rw('부대비용 (매출의 3%)',-u(M.util)))+rw('부가세 추정',-u(M.tax))+rw('주문 한 건의 최종 이익',net,'tot')+(shop?'':rw('한 달 고정비 (월세 + 인건비)',fix)+`<div class="row tot"><span>${won(fix)} ÷ ${won(net)} ÷ ${S.days}일</span><span>${be===null?'도달 불가':'하루 '+be+'건'}</span></div>`);}
+ $('be').innerHTML=rw('정산액에서 원가를 뺀 돈',u(M.x.left*M.N))+rw(`클릭광고비 (매출의 ${S.ad}%)`,-u(M.ads))+(shop?'':rw('부대비용 (매출의 3%)',-u(M.util)))+rw('부가세 추정',-u(M.tax))+rw('주문 한 건의 최종 이익',net,'tot')+(shop?'':rw('한 달 고정비 (월세 + 인건비)',fix)+`<div class="row tot"><span>${won(fix)} ÷ ${won(net)} ÷ ${S.days}일</span><span>${be===null?'도달 불가':'하루 '+be+'건'}</span></div>`);}
  // 조건별
- const lv=[['지금 조건',{}],...(S.disc>=1000?[[`즉시할인 ${won(S.disc)} → ${won(S.disc-1000)}`,{disc:S.disc-1000}]]:[]),['판매가 1,000원 더 올리기',{up:1000}],...(S.bowls<1.5?[[`주문당 ${S.bowls.toFixed(2)}그릇 → 1.5그릇`,{bowls:1.5}]]:[]),...(S.bowls<2?[[`주문당 ${S.bowls.toFixed(2)}그릇 → 2그릇`,{bowls:2}]]:[]),...(S.rv==='free'?[['리뷰이벤트 무료 → 500원',{rv:'paid'}]]:[]),...(S.ad?[['광고비 없애기',{ad:0}]]:[]),...(S.type==='solo'?[['샵인샵으로 운영 (월세·부대비용 없음)',{type:'shop'}]]:[[`단독 매장이면 (월세 ${man(S.rent)}, 부대비용 3%)`,{type:'solo'}]])];
+ const lv=[['지금 조건',{}],...(S.disc>=1000?[[`즉시할인 ${won(S.disc)} → ${won(S.disc-1000)}`,{disc:S.disc-1000}]]:[]),['판매가 1,000원 더 올리기',{up:1000}],...(S.bowls<1.5?[[`주문당 ${S.bowls.toFixed(2)}그릇 → 1.5그릇`,{bowls:1.5}]]:[]),...(S.bowls<2?[[`주문당 ${S.bowls.toFixed(2)}그릇 → 2그릇`,{bowls:2}]]:[]),...(S.rv==='free'?[['리뷰이벤트 무료 → 500원',{rv:'paid'}]]:[]),...(S.ad?[['클릭광고비 없애기',{ad:0}]]:[]),...(S.type==='solo'?[['샵인샵으로 운영 (월세·부대비용 없음)',{type:'shop'}]]:[[`단독 매장이면 (월세 ${man(S.rent)}, 부대비용 3%)`,{type:'solo'}]])];
  $('lev').innerHTML='<thead><tr><th>바꾼 조건</th><th>월 영업이익</th><th>차이</th></tr></thead><tbody>'+lv.map(([t,o],i)=>{const v=month(S.orders,o).profit,d=v-M.profit;return `<tr><td style="white-space:normal">${t}</td><td class="${neg(v)}"><b>${man(v)}</b></td><td>${i?(d>0?'+':'')+man(d):'-'}</td></tr>`}).join('')+'</tbody>';
  // 주문 수별
  const ns=[20,30,40,50,60,70,80,90,100],vs=ns.map(v=>month(v).profit),hi=Math.max(0,...vs),lo=Math.min(0,...vs),H=165,k=H/((hi-lo)||1),z=20+hi*k;
@@ -229,9 +229,9 @@ function render(){
   '<b>할인</b>: 즉시할인 3,000원에 추가 쿠폰 270원을 더했습니다. 배민은 실제 평균 3,703원이고, 쿠팡은 정산 자료가 없어 즉시할인 3,000원만 있다고 봤습니다.',
   '<b>수수료</b>: 중개이용료 7.8%는 쿠팡이츠는 할인 전, 배민은 할인 후 금액에 붙습니다. 결제수수료 3%는 둘 다 할인 후 기준입니다.',
   '<b>배달비</b>: 매장 실제 금액 3,100원입니다. 서울 매장은 3,400원으로 바꿔 보세요. 배민 가게배달과 포장 주문도 같은 금액으로 계산했습니다.',
-  '<b>광고비 5%</b>: 쿠팡과 배민 광고비를 합쳐 매출의 5%로 잡았습니다.',
+  '<b>클릭광고비 5%</b>: 쿠팡 AI 광고와 배민 우리가게클릭을 합쳐 매출의 5%로 잡았습니다.',
   '<b>고정비</b>: 샵인샵은 월세, 인건비, 부대비용을 홀 매장이 부담하는 것으로 보고 0원입니다. 단독 매장은 월세 75만원, 부대비용 3%로 시작하며 직원 시급은 2027년 최저임금 10,700원입니다.',
-  '<b>부가세</b>: (손님이 낸 금액 - 배달앱 비용 - 식자재 - 광고비) ÷ 11로 추정합니다. 면세 식자재가 많으면 실제 세금은 더 나올 수 있습니다. 소득세는 뺐습니다.'].map(t=>`<li>${t}</li>`).join('');
+  '<b>부가세</b>: (손님이 낸 금액 - 배달앱 비용 - 식자재 - 클릭광고비) ÷ 11로 추정합니다. 면세 식자재가 많으면 실제 세금은 더 나올 수 있습니다. 소득세는 뺐습니다.'].map(t=>`<li>${t}</li>`).join('');
 }
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k){if(t.dataset.k==='sales')S.orders=Number(t.value)*1e4/month(1).G;else S[t.dataset.k]=Number(t.value);render()}else if(t.dataset.a){const v=Math.max(0,Number(t.value)||0);if(S.add[t.dataset.a])S.add[t.dataset.a].c=v;render()}else if(t.dataset.m){const v=Number(t.value);if(v>0){S.menu[t.dataset.m][t.dataset.p]=v;render()}}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
