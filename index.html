@@ -33,8 +33,6 @@ button{font:inherit;cursor:pointer;color:inherit}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.3;margin:4px 0 2px}
 .kpi .s{font-size:13px;color:var(--sub)}
 .neg{color:var(--bad)!important}.pos{color:var(--good)}
-.sum{margin-bottom:12px;background:var(--soft);border-color:transparent}
-.sum ul{margin:8px 0 0;padding-left:18px}.sum li{margin:4px 0}
 .main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
 .side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .col{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
@@ -100,11 +98,9 @@ tr:last-child td{border-bottom:0}
   <div class="acts"><button class="btn" id="theme">어두운 화면</button><button class="btn" id="reset">처음 값으로</button><button class="btn" id="print">PDF·인쇄</button><button class="btn" id="save">이 설정으로 파일 저장</button></div>
 </header>
 <section class="kpis" id="kpis"></section>
-<section class="card sum"><h2>한눈에 보기</h2><ul id="sum"></ul></section>
 <div class="main">
   <aside class="card side"><h2>조건 바꿔보기</h2><p class="hint" style="margin:0">막대를 움직이거나 숫자를 직접 입력하세요.</p><div class="sets" id="sets"></div></aside>
   <div class="col">
-    <section class="card"><h2>가격 변경 전후</h2><p class="hint">위에서부터 하나씩 더해 적용한 결과입니다. 가격이 바뀌어도 주문 수와 고르는 비율은 그대로라고 봤습니다.</p><table id="chg"></table></section>
     <section class="card"><h2>메뉴별 원가율</h2><p class="hint" id="menuHint"></p><table class="menu"><thead><tr><th>메뉴</th><th>판매 비중</th><th>국밥 원가</th><th>총 원가</th><th>판매가</th><th>원가율</th><th>할인 후 원가율</th><th>정산액</th><th>남는 돈</th></tr></thead><tbody id="menu"></tbody></table></section>
     <section class="card"><h2>한 그릇에 함께 나가는 구성</h2><p class="hint" id="addHint"></p><div class="adds" id="adds"></div></section>
     <section class="card"><h2>주문 한 건의 돈 흐름</h2><p class="hint">한 그릇 주문 기준입니다. 클릭광고비, 월세, 인건비, 부가세 납부액은 빼기 전입니다.</p><div class="tabs" id="tabs"></div><div class="two" id="flow"></div></section>
@@ -213,14 +209,6 @@ function render(){
  const C=avgC()+rc,P=avg('p')+rp,M=month(S.orders),be=breakeven(),one=order(P,C,S.disc),two=order(P*2,C*2,S.disc),cr=M.food/M.G,cr0=month(S.orders,{rv:'none'}),shop=S.type==='shop';
  $('kpis').innerHTML=[['월매출 (할인 전)',man(M.G),`하루 ${Math.round(S.orders)}건, ${S.days}일 영업`,0],['마진율 · 한 달에 남는 돈',`${pc(M.G?M.profit/M.G:0)} <small>${man(M.profit)}</small>`,shop?'배달앱 비용, 원가, 클릭광고비, 부가세를 뺀 값':S.hours?'배달앱 비용, 원가, 클릭광고비, 월세, 인건비까지 뺀 값':'배달앱 비용, 원가, 클릭광고비, 월세까지 뺀 값 (점주 인건비 미포함)',M.profit],['종합 원가율',pc(cr),`리뷰이벤트 빼면 ${pc(cr0.food/cr0.G)} · 할인 후 ${pc(M.food/M.net)}`,0],['주문 한 건에 남는 돈',won(M.x.left),`객단가 ${won(M.x.P)} · ${shop?'클릭광고비':'클릭광고비, 월세'} 빼기 전`,M.x.left],shop?['손익분기 주문 수','없음','샵인샵이라 고정비 0원',0]:['손익분기 주문 수',be===null?'도달 불가':`하루 ${be}건`,be===null?'주문이 늘어도 적자인 조건':be>150?'사실상 어려움':`한 달 고정비 ${man(M.rent+M.labor)} 기준`,be===null||be>150?-1:0]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v ${neg(k[3])}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
  const best=S.menu.map(m=>({n:m.n,l:order(m.p+rp,full(m),S.disc).left})).sort((a,b)=>b.l-a.l),dl=k=>man(Math.abs(k)),mv=o=>month(S.orders,o).profit;
- $('sum').innerHTML=[
-  `종합 원가율은 <b>${pc(cr)}</b>입니다. 메뉴별 실제 판매 비중으로 계산했고 사이드와 리뷰이벤트도 들어 있습니다.`,
-  `판매가의 ${pc((M.disc+M.fee+M.dlv)/M.G)}가 할인과 배달앱 비용으로 나갑니다. 주문 한 건에 남는 돈은 평균 <b class="${neg(M.x.left)}">${won(M.x.left)}</b>입니다.`,
-  `한 그릇 주문에서 가장 많이 남는 메뉴는 <b>${best[0].n}(${won(best[0].l)})</b>, 가장 적게 남는 메뉴는 <b class="${neg(best.at(-1).l)}">${best.at(-1).n}(${won(best.at(-1).l)})</b>입니다.`,
-  `한 그릇 주문은 평균 ${won(one.left)}, 두 그릇 주문은 <b>${won(two.left)}</b>이 남습니다. 지금은 주문당 ${S.bowls.toFixed(2)}그릇입니다.`,
-  S.rv==='free'?`리뷰이벤트를 유료로 바꾸면 월 영업이익이 <b>${dl(mv({rv:'paid'})-M.profit)}</b> 늘어납니다. 고르는 비율과 주문 수가 그대로일 때입니다.`:S.rv==='paid'?`리뷰이벤트는 함박 1개 ${won(S.rp1)}, 함박 2개 ${won(S.rp2)}, 만두 1개 ${won(S.rpm)} 유료 조건입니다.`:'리뷰이벤트를 하지 않는 조건입니다.',
-  shop?`월세, 인건비, 전기·수도·가스를 홀 매장이 부담하면 월 <b class="${neg(M.profit)}">${man(M.profit)}</b>입니다. 단독 매장으로 월세 ${man(S.rent)}을 내고 점주 혼자 일하면 월 ${man(mv({type:'solo',hours:0}))}입니다.`:`단독 매장 조건으로 월 <b class="${neg(M.profit)}">${man(M.profit)}</b>입니다. ${S.hours?'':'점주 인건비는 빠져 있습니다.'}`
- ].map(t=>`<li>${t}</li>`).join('');
  // 돈 흐름
  $('tabs').innerHTML=S.menu.map((m,i)=>`<button data-sel="${i}" aria-pressed="${S.sel===i}">${m.n}</button>`).join('');
  const m=S.menu[S.sel],flow=(t,x)=>{const it=[['즉시할인',x.d,1],['중개이용료 7.8%',x.broker,2],['결제수수료 3%',x.pg,2],['배달비',x.dlv,3],['수수료·배달비 부가세',x.vat,4],['국밥 원가',m.c,5],['밥·깍두기·포장',addSum(),7],['리뷰이벤트',rc,7]].filter(v=>v[1]>0),tot=Math.max(x.P,it.reduce((a,b)=>a+b[1],0));
@@ -231,9 +219,6 @@ function render(){
  {const o0=order(P,C,S.disc+S.xd),rows=[['함박 1개','h1','rp1'],['함박 2개','h2','rp2'],['만두 1개','m1','rpm']];
  $('ribT').innerHTML='<thead><tr><th>종류</th><th>판매가</th><th>원가</th><th>개당 남는 돈</th><th>고르는 비율</th></tr></thead><tbody>'+rows.map(([t,k,p])=>{const v=S.rv==='paid'?S[p]:0,l=order(P+v,C+RC[k],S.disc+S.xd).left-o0.left;return `<tr><td><b>${t}</b></td><td>${v?won(v):'무료'}</td><td>${won(RC[k])}</td><td class="${neg(l)}"><b>${won(l)}</b></td><td>${S.rv==='none'?'-':show(k)+'%'}</td></tr>`}).join('')+'</tbody>';}
  $('rib').innerHTML=[[`유료 (만두 ${won(S.rpm)})`,{rv:'paid'},'지금 고르는 비율이 그대로일 때입니다.',S.rv==='paid'],...(S.rpm===1000?[]:[['유료 (만두만 1,000원)',{rv:'paid',rpm:1000},'함박 가격은 그대로 두고 만두만 1,000원일 때입니다.']]),['무료 제공',{rv:'free'},'고르는 비율과 주문 수가 그대로일 때입니다.',S.rv==='free'],['하지 않음',{rv:'none'},'안 해도 주문이 줄지 않을 때입니다.',S.rv==='none']].map(([l,o,t,on])=>{const v=mv(o);return `<div class="box"><div class="l">${l}${on?' (지금)':''}</div><div class="v ${neg(v)}">${man(v)}</div><p>${t}</p></div>`}).join('');
- // 가격 변경 전후
- {const st=[['변경 전',{}],['만두 2개 3,000원 → '+won(S.mp),{mp:S.mp}],...(S.m4==='off'?[['만두 4개 안 팔기',{m4:'off'}]]:[]),...(S.rv==='free'?[]:[[S.rv==='paid'?'리뷰이벤트 무료 → 유료':'리뷰이벤트 안 함',{rv:S.rv}]]),['만두 세트 13,900원 → '+won(S.menu.find(m=>m.n===SET).p),{setm:0}]];
- let o={...OLD},pv=null;$('chg').innerHTML='<thead><tr><th>변경 내용</th><th>월 영업이익</th><th>차이</th></tr></thead><tbody>'+st.map(([t,x])=>{o={...o,...x};const v=mv(o),d=pv===null?null:v-pv;pv=v;return `<tr><td style="white-space:normal">${t}</td><td class="${neg(v)}">${man(v)}</td><td class="${neg(d||0)}">${d===null?'-':(d>0?'+':'')+(d/1e4).toFixed(1)+'만원'}</td></tr>`}).join('')+`<tr><td><b>모두 적용</b></td><td class="${neg(M.profit)}"><b>${man(M.profit)}</b></td><td><b>${M.profit>=mv(OLD)?'+':''}${((M.profit-mv(OLD))/1e4).toFixed(1)}만원</b></td></tr></tbody>`;}
  // 월 손익
  $('plHint').textContent=`하루 약 ${Math.round(S.orders)}건 × ${S.days}일 = 월 약 ${Math.round(M.N).toLocaleString('ko-KR')}건, 주문당 ${S.bowls.toFixed(2)}그릇, ${S.type==='solo'?'단독 매장':'샵인샵'} 기준 예상치입니다.`;
  const app=M.disc+M.fee+M.dlv+M.ads,L=(k,t,v,s='',sg='-')=>`<tr class="${k}"><td>${t}${s?`<small>${s}</small>`:''}</td><td>${v?sg:''}${won(v)}</td><td>${M.G?pc(v/M.G):'-'}</td></tr>`;
